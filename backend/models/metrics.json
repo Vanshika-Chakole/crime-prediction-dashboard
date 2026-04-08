@@ -1,0 +1,60 @@
+{
+  "rf_accuracy": 55.36,
+  "xgb_accuracy": 56.55,
+  "features": [
+    "year",
+    "month",
+    "state_enc",
+    "crime_enc",
+    "urban_enc",
+    "season_enc",
+    "population_lakh",
+    "police_stations",
+    "literacy_rate",
+    "unemployment_rate",
+    "poverty_index"
+  ],
+  "risk_classes": [
+    "High",
+    "Low",
+    "Medium"
+  ],
+  "crime_classes": [
+    "Burglary",
+    "Cheating",
+    "Counterfeiting",
+    "Cybercrime",
+    "Dacoity",
+    "Dowry Death",
+    "Drug Offences",
+    "Human Trafficking",
+    "Kidnapping",
+    "Murder",
+    "Rape",
+    "Riots",
+    "Robbery",
+    "Theft"
+  ],
+  "states": [
+    "Andhra Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Delhi",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Tamil Nadu",
+    "Telangana",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal"
+  ]
+}
