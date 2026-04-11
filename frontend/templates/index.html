@@ -1,910 +1,1844 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>CrimeScope India — ML Crime Prediction Dashboard</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>CrimeScope India — ML Crime Prediction Dashboard</title>
 
-<!-- Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap"
+      rel="stylesheet"
+    />
 
-<!-- Leaflet -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-<!-- Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
-<style>
+    <style>
+      :root {
+        --bg: #060b14;
+        --bg2: #0d1520;
+        --bg3: #111e2e;
+        --card: #0f1c2d;
+        --card2: #142236;
+        --border: #1e3050;
+        --accent: #38bdf8;
+        --accent2: #818cf8;
+        --gold: #fbbf24;
+        --red: #f87171;
+        --green: #34d399;
+        --text: #e2eaf5;
+        --text2: #7a9bbe;
+        --text3: #4a6a8a;
+        --sidebar-w: 240px;
+        --radius: 12px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        overflow: hidden;
+      }
 
-body.light {
-  --bg: #f5f7fb;
-  --bg2: #ffffff;
-  --bg3: #eef2f7;
-  --card: #ffffff;
-  --card2: #f1f5f9;
-  --border: #dbe3ef;
-  --text: #0f172a;
-  --text2: #475569;
-  --text3: #94a3b8;
-}
-:root {
-  --bg:        #060b14;
-  --bg2:       #0d1520;
-  --bg3:       #111e2e;
-  --card:      #0f1c2d;
-  --card2:     #142236;
-  --border:    #1e3050;
-  --accent:    #38bdf8;
-  --accent2:   #818cf8;
-  --gold:      #fbbf24;
-  --red:       #f87171;
-  --green:     #34d399;
-  --text:      #e2eaf5;
-  --text2:     #7a9bbe;
-  --text3:     #4a6a8a;
-  --sidebar-w: 240px;
-  --radius:    12px;
-}
+      /* ── LAYOUT ── */
+      .shell {
+        display: flex;
+        height: 100vh;
+        width: 100vw;
+      }
+      .sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--bg2);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+      }
+      .main {
+        flex: 1;
+        overflow-y: auto;
+         margin-left: 250px;
+        overflow-x: hidden;
+      }
 
-*{box-sizing:border-box;margin:0;padding:0}
+      /* ── SIDEBAR ── */
+      .logo {
+        padding: 24px 20px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .logo-icon {
+        font-size: 28px;
+        margin-bottom: 4px;
+      }
+      .logo-title {
+        font-family: "Syne", sans-serif;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--accent);
+        letter-spacing: -0.3px;
+      }
+      .logo-sub {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
 
-html,body{
-  min-height:100%;
-  font-family:'DM Sans',sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  overflow-x:hidden;
-  overflow-y:auto;
-}
-/* ── LAYOUT ── */
-.shell{display:flex;height:100vh;width:100vw}
-.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:10}
-.main{flex:1;overflow-y:auto;overflow-x:hidden}
+      .nav {
+        padding: 16px 12px;
+        flex: 1;
+      }
+      .nav-section {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text3);
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        padding: 4px 8px 8px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: var(--text2);
+        font-size: 13.5px;
+        transition: all 0.2s;
+        margin-bottom: 2px;
+        border: 1px solid transparent;
+      }
+      .nav-item:hover {
+        background: var(--card);
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .nav-item.active {
+        background: linear-gradient(135deg, #0e2a45, #0a1f35);
+        color: var(--accent);
+        border-color: var(--accent);
+        font-weight: 500;
+      }
+      .nav-icon {
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+      }
 
-/* ── SIDEBAR ── */
-.logo{padding:24px 20px 16px;border-bottom:1px solid var(--border)}
-.logo-icon{font-size:28px;margin-bottom:4px}
-.logo-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--accent);letter-spacing:-0.3px}
-.logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+      .sidebar-stats {
+        padding: 16px;
+        border-top: 1px solid var(--border);
+        background: var(--bg);
+      }
+      .ss-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .ss-item {
+        text-align: center;
+      }
+      .ss-val {
+        font-family: "Syne", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .ss-lbl {
+        font-size: 10px;
+        color: var(--text3);
+        margin-top: 1px;
+      }
 
-.nav{padding:16px 12px;flex:1}
-.nav-section{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;padding:4px 8px 8px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13.5px;transition:all .2s;margin-bottom:2px;border:1px solid transparent}
-.nav-item:hover{background:var(--card);color:var(--text);border-color:var(--border)}
-.nav-item.active{background:linear-gradient(135deg,#0e2a45,#0a1f35);color:var(--accent);border-color:var(--accent);font-weight:500}
-.nav-icon{font-size:16px;width:20px;text-align:center}
+      /* ── HEADER ── */
+      .header {
+        padding: 20px 28px 0;
+        display: flex;
+        align-items: center;
+        margin-left: 250px; 
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        z-index: 5;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 16px;
+      }
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text);
+      }
+      .page-title span {
+        color: var(--accent);
+      }
+      .header-badges {
+        display: flex;
+        gap: 8px;
+      }
+      .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid;
+      }
+      .badge-rf {
+        color: #34d399;
+        border-color: #34d39940;
+        background: #34d39912;
+      }
+      .badge-gb {
+        color: #818cf8;
+        border-color: #818cf840;
+        background: #818cf812;
+      }
 
-.sidebar-stats{padding:16px;border-top:1px solid var(--border);background:var(--bg)}
-.ss-row{display:flex;justify-content:space-between;margin-bottom:10px}
-.ss-item{text-align:center}
-.ss-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--accent)}
-.ss-lbl{font-size:10px;color:var(--text3);margin-top:1px}
+      /* ── PAGES ── */
+      .page {
+        display: none;
+        padding: 24px 28px 32px;
+        animation: fadeUp 0.3s ease;
+      }
+      .page.active {
+        display: block;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
 
-/* ── HEADER ── */
-.header {
-  backdrop-filter: blur(10px);
-  background: rgba(10,15,25,0.7);
-}
-body.light .header{
-  background: rgba(255,255,255,0.8);
-}
-.header{padding:20px 28px 0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--border);padding-bottom:16px}
-.page-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text)}
-.page-title span{color:var(--accent)}
-.header-badges{display:flex;gap:8px}
-.header-badges button:hover{
-  background: var(--accent);
-  color: #000;
-  border-color: var(--accent);
-}
-.badge{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid}
-.badge-rf{color:#34d399;border-color:#34d39940;background:#34d39912}
-.badge-gb{color:#818cf8;border-color:#818cf840;background:#818cf812}
+      /* ── STAT CARDS ── */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+      .stat-card:hover {
+        border-color: var(--accent);
+      }
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+      }
+      .stat-card.blue::before {
+        background: var(--accent);
+      }
+      .stat-card.purple::before {
+        background: var(--accent2);
+      }
+      .stat-card.gold::before {
+        background: var(--gold);
+      }
+      .stat-card.red::before {
+        background: var(--red);
+      }
+      .stat-icon {
+        font-size: 24px;
+        margin-bottom: 10px;
+      }
+      .stat-val {
+        font-family: "Syne", sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1;
+      }
+      .stat-lbl {
+        font-size: 12px;
+        color: var(--text2);
+        margin-top: 6px;
+      }
+      .stat-sub {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 4px;
+      }
 
-/* ── PAGES ── */
-.page{display:none;padding:24px 28px 32px;animation:fadeUp .3s ease}
-.page.active{display:block}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+      /* ── GRID ── */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+      }
 
-/* ── STAT CARDS ── */
-.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:border-color .2s}
-.stat-card:hover{border-color:var(--accent)}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.stat-card.blue::before{background:var(--accent)}
-.stat-card.purple::before{background:var(--accent2)}
-.stat-card.gold::before{background:var(--gold)}
-.stat-card.red::before{background:var(--red)}
-.stat-icon{font-size:24px;margin-bottom:10px}
-.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--text);line-height:1}
-.stat-lbl{font-size:12px;color:var(--text2);margin-top:6px}
-.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+      /* ── CARDS ── */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .card-title {
+        font-family: "Syne", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .card-subtitle {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .card-body {
+        padding: 20px;
+      }
+      .chart-wrap {
+        position: relative;
+        height: 260px;
+      }
+      .chart-wrap-tall {
+        position: relative;
+        height: 340px;
+      }
 
-/* ── GRID ── */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+      /* ── MAP ── */
+      #hotspot-map {
+        height: 480px;
+        border-radius: 0 0 var(--radius) var(--radius);
+        background: #0a1520;
+      }
+      .map-controls {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
 
-/* ── CARDS ── */
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
-.card-subtitle{font-size:11px;color:var(--text3);margin-top:2px}
-.card-body{padding:20px}
-.chart-wrap{position:relative;height:260px}
-.chart-wrap-tall{position:relative;height:340px}
-.card:hover{
-  box-shadow: 0 0 0 1px var(--accent), 0 10px 30px rgba(0,0,0,0.3);
-}
+      /* ── FORM / PREDICT ── */
+      .predict-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-label {
+        font-size: 12px;
+        color: var(--text2);
+        font-weight: 500;
+        margin-bottom: 6px;
+        display: block;
+        letter-spacing: 0.3px;
+      }
+      .form-control {
+        width: 100%;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 13.5px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .form-control:focus {
+        border-color: var(--accent);
+      }
+      .form-control option {
+        background: var(--bg3);
+      }
+      select.form-control {
+        cursor: pointer;
+      }
+      .range-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .range-val {
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+        min-width: 36px;
+        text-align: right;
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        flex: 1;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        cursor: pointer;
+      }
 
-/* ── MAP ── */
-#hotspot-map{height:480px;border-radius:0 0 var(--radius) var(--radius);background:#0a1520}
-.map-controls{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+      .btn-predict {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--accent), #0ea5e9);
+        border: none;
+        border-radius: 8px;
+        color: #000;
+        font-family: "Syne", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        margin-top: 8px;
+      }
+      .btn-predict:hover {
+        opacity: 0.9;
+      }
+      .btn-predict:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
 
-/* ── FORM / PREDICT ── */
-.predict-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.form-group{margin-bottom:16px}
-.form-label{font-size:12px;color:var(--text2);font-weight:500;margin-bottom:6px;display:block;letter-spacing:.3px}
-.form-control{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;transition:border-color .2s}
-.form-control:focus{border-color:var(--accent)}
-.form-control option{background:var(--bg3)}
-select.form-control{cursor:pointer}
-.range-wrap{display:flex;align-items:center;gap:10px}
-.range-val{font-size:12px;color:var(--accent);font-weight:600;min-width:36px;text-align:right}
-input[type=range]{-webkit-appearance:none;height:4px;background:var(--border);border-radius:2px;flex:1}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
+      .result-box {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-top: 0;
+      }
+      .result-hidden {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .risk-badge {
+        display: inline-block;
+        padding: 6px 18px;
+        border-radius: 20px;
+        font-family: "Syne", sans-serif;
+        font-size: 18px;
+        font-weight: 800;
+        border: 2px solid;
+      }
+      .prob-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--border);
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .prob-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.6s ease;
+      }
+      .prob-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--text2);
+        margin-bottom: 2px;
+      }
 
-.btn-predict{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#0ea5e9);border:none;border-radius:8px;color:#000;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:8px}
-.btn-predict:hover{opacity:.9}
-.btn-predict:disabled{opacity:.5;cursor:not-allowed}
+      /* ── FORECAST ── */
+      .forecast-controls {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
 
-.result-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-top:0}
-.result-hidden{opacity:.35;pointer-events:none}
-.risk-badge{display:inline-block;padding:6px 18px;border-radius:20px;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;border:2px solid}
-.prob-bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden;margin-top:6px}
-.prob-fill{height:100%;border-radius:4px;transition:width .6s ease}
-.prob-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:2px}
+      /* ── TABLE ── */
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .data-table th {
+        padding: 10px 14px;
+        text-align: left;
+        color: var(--text3);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border);
+      }
+      .data-table td {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text2);
+      }
+      .data-table tr:hover td {
+        background: var(--card2);
+        color: var(--text);
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .pill-high {
+        background: #ef444418;
+        color: #f87171;
+        border: 1px solid #ef444430;
+      }
+      .pill-med {
+        background: #f59e0b18;
+        color: #fbbf24;
+        border: 1px solid #f59e0b30;
+      }
+      .pill-low {
+        background: #22c55e18;
+        color: #34d399;
+        border: 1px solid #22c55e30;
+      }
 
-/* ── FORECAST ── */
-.forecast-controls{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+      /* ── LOADING ── */
+      .spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        vertical-align: middle;
+        margin-right: 8px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
 
-/* ── TABLE ── */
-.data-table{width:100%;border-collapse:collapse;font-size:13px}
-.data-table th{padding:10px 14px;text-align:left;color:var(--text3);font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
-.data-table td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text2)}
-.data-table tr:hover td{background:var(--card2);color:var(--text)}
-.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
-.pill-high{background:#ef444418;color:#f87171;border:1px solid #ef444430}
-.pill-med{background:#f59e0b18;color:#fbbf24;border:1px solid #f59e0b30}
-.pill-low{background:#22c55e18;color:#34d399;border:1px solid #22c55e30}
+      /* ── SCROLLBAR ── */
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text3);
+      }
 
-/* ── LOADING ── */
-.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
-@keyframes spin{to{transform:rotate(360deg)}}
+      /* ── MISC ── */
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text2);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 14px;
+      }
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 20px 0;
+      }
+      .tag {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 12px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        color: var(--text2);
+      }
+      .flex-center {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .gap-2 {
+        gap: 8px;
+      }
+      .mt-4 {
+        margin-top: 16px;
+      }
+      .mb-4 {
+        margin-bottom: 16px;
+      }
+      .text-accent {
+        color: var(--accent);
+      }
+      .text-sm {
+        font-size: 12px;
+      }
+      .text-muted {
+        color: var(--text3);
+      }
 
-/* ── SCROLLBAR ── */
-::-webkit-scrollbar{width:5px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
-::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+      /* ── MODEL INFO CARDS ── */
+      .model-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .model-card {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .model-acc {
+        font-family: "Syne", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+      }
+      .model-name {
+        font-size: 12px;
+        color: var(--text2);
+        margin-top: 2px;
+      }
 
-/* ── MISC ── */
-.section-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
-.divider{height:1px;background:var(--border);margin:20px 0}
-.tag{font-size:11px;padding:3px 9px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
-.flex-center{display:flex;align-items:center;justify-content:center}
-.gap-2{gap:8px}
-.mt-4{margin-top:16px}
-.mb-4{margin-bottom:16px}
-.text-accent{color:var(--accent)}
-.text-sm{font-size:12px}
-.text-muted{color:var(--text3)}
+      @media (max-width: 900px) {
+        .stat-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid-2,
+        .predict-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* Header left alignment */
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
 
-/* ── MODEL INFO CARDS ── */
-.model-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.model-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px}
-.model-acc{font-family:'Syne',sans-serif;font-size:28px;font-weight:800}
-.model-name{font-size:12px;color:var(--text2);margin-top:2px}
+      /* Hamburger */
+      .hamburger {
+        display: none;
+        font-size: 22px;
+        background: none;
+        border: none;
+        color: var(--text);
+        cursor: pointer;
+      }
 
-@media(max-width:600px){
-  .header{
-    flex-direction:column;
-    gap:10px;
-    align-items:flex-start;
+      /* Theme button */
+      .theme-toggle, .logout {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      /* LIGHT THEME VARIABLES */
+      .light-theme {
+        --bg: #f5f7fb;
+        --bg2: #ffffff;
+        --bg3: #eef2f7;
+        --card: #ffffff;
+        --card2: #f1f5f9;
+        --border: #dbe3ef;
+        --text: #0f172a;
+        --text2: #475569;
+        --text3: #94a3b8;
+      }
+      /* MOBILE FIX */
+      @media (max-width: 900px) {
+
+          .main {
+    margin-left: 0;
   }
 
-  .stat-grid{
-    grid-template-columns:1fr;
+  .header {
+    margin-left: 0;
+      backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(15, 1, 1, 0.94);
   }
+        /* Show hamburger */
+        .hamburger {
+          display: block;
+        }
 
-  .grid-2{
-    grid-template-columns:1fr;
-  }
+        /* Sidebar hidden initially */
+        .sidebar {
+          position: fixed;
+          top: 0;
+          left: -260px;
+          width: 240px !important;
+          min-width: 240px !important;
+          height: 100%;
+          background: var(--bg2);
+          transition: 0.3s ease;
+          z-index: 1000;
+          overflow-y: auto;
+        }
 
-  .predict-grid{
-    grid-template-columns:1fr;
-  }
+        .leaflet-top.leaflet-left {
+          left: 750px; /* sidebar width ke equal */
+        }
 
-   .card{
-    width:100%;
-    overflow:hidden;
-  }
+        /* Sidebar open */
+        .sidebar.active {
+          left: 0;
+        }
 
-  .chart-wrap,
-  .chart-wrap-tall{
-    height:220px !important;
-  }
+        /* IMPORTANT: show all content */
+        .nav-item span,
+        .logo-title,
+        .logo-sub,
+        .sidebar-stats,
+        .nav-section {
+          display: block !important;
+        }
 
-  #hotspot-map{
-    height:300px;
-  }
+        /* Main full width */
+      
+      }
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        z-index: 5;
+      }
 
-  .card-body{
-    padding:14px;
-  }
-}
-.card:hover{
-  box-shadow: 0 0 0 1px var(--accent), 0 10px 30px rgba(0,0,0,0.3);
-}
-</style>
-</head>
-<body>
+      .overlay.active {
+        display: block;
+      }
 
-<div class="shell">
-
-<!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
-<aside class="sidebar">
-  <div class="logo">
-    <div class="logo-icon">🔍</div>
-    <div class="logo-title">CrimeScope</div>
-    <div class="logo-sub">India · NCRB ML Dashboard</div>
-  </div>
-
-  <nav class="nav">
-    <div class="nav-section">Navigation</div>
-    <div class="nav-item active" data-page="overview">
-      <span class="nav-icon">📊</span><span>Overview</span>
-    </div>
-    <div class="nav-item" data-page="predict">
-      <span class="nav-icon">🤖</span><span>Predict Crime Risk</span>
-    </div>
-    <div class="nav-item" data-page="hotspot">
-      <span class="nav-icon">🗺️</span><span>Hotspot Map</span>
-    </div>
-    <div class="nav-item" data-page="analytics">
-      <span class="nav-icon">📈</span><span>Analytics</span>
-    </div>
-    <div class="nav-item" data-page="forecast">
-      <span class="nav-icon">🔮</span><span>Forecast</span>
-    </div>
-    <div class="nav-section" style="margin-top:12px">Models</div>
-    <div class="nav-item" data-page="models">
-      <span class="nav-icon">⚙️</span><span>Model Info</span>
-    </div>
-  </nav>
-
-  <div class="sidebar-stats">
-    <div class="ss-row">
-      <div class="ss-item"><div class="ss-val" id="ss-rf">--</div><div class="ss-lbl">RF Acc</div></div>
-      <div class="ss-item"><div class="ss-val" id="ss-gb">--</div><div class="ss-lbl">GBM Acc</div></div>
-    </div>
-    <div style="font-size:10px;color:var(--text3);text-align:center">NCRB India Dataset · 2015–2023</div>
-  </div>
-</aside>
-
-<!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
-<div class="main">
-
-  <!-- HEADER -->
-  <div class="header">
-  <div>
-    <div class="page-title" id="page-title">Dashboard <span>Overview</span></div>
-  </div>
-
-  <div class="header-badges">
-    <div class="badge badge-rf" id="hdr-rf">RF: --%</div>
-    <div class="badge badge-gb" id="hdr-gb">GBM: --%</div>
-
-    <!--  Theme Toggle Button -->
-   <button onclick="toggleTheme()" id="theme-btn" style="
-  padding:6px 12px;
-  border-radius:20px;
-  border:1px solid var(--border);
-  background:var(--card);
-  color:var(--text);
-  cursor:pointer;
-  font-size:12px;
-  margin-left:6px;
-">
-</button>
-
-  </div>
-</div>
-
-  <!-- ─── PAGE: OVERVIEW ─── -->
-  <div class="page active" id="page-overview">
-    <div class="stat-grid" style="margin-top:24px">
-      <div class="stat-card blue">
-        <div class="stat-icon">📋</div>
-        <div class="stat-val" id="st-total">--</div>
-        <div class="stat-lbl">Total Crimes Recorded</div>
-        <div class="stat-sub">Across all states · 2015–2023</div>
-      </div>
-      <div class="stat-card purple">
-        <div class="stat-icon">📍</div>
-        <div class="stat-val" id="st-state">--</div>
-        <div class="stat-lbl">Highest Crime State</div>
-        <div class="stat-sub">By cumulative count</div>
-      </div>
-      <div class="stat-card gold">
-        <div class="stat-icon">⚠️</div>
-        <div class="stat-val" id="st-crime">--</div>
-        <div class="stat-lbl">Most Common Crime</div>
-        <div class="stat-sub">National aggregate</div>
-      </div>
-      <div class="stat-card red">
-        <div class="stat-icon">📈</div>
-        <div class="stat-val" id="st-growth">--</div>
-        <div class="stat-lbl">YoY Growth</div>
-        <div class="stat-sub">2015 vs 2023</div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div><div class="card-title">Crime Trend Over Years</div><div class="card-subtitle">National total 2015–2023</div></div>
+      .footer {
+        text-align: center;
+        padding: 16px;
+        font-size: 12px;
+        color: var(--text3);
+        border-top: 1px solid var(--border);
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+      <aside class="sidebar">
+        <div class="logo">
+          <div class="logo-icon">🔍</div>
+          <div class="logo-title">CrimeScope</div>
+          <div class="logo-sub">India · NCRB ML Dashboard</div>
         </div>
-        <div class="card-body"><div class="chart-wrap"><canvas id="chart-trend"></canvas></div></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div><div class="card-title">Crime Type Distribution</div><div class="card-subtitle">Share by category</div></div>
-        </div>
-        <div class="card-body"><div class="chart-wrap"><canvas id="chart-pie"></canvas></div></div>
-      </div>
-    </div>
 
-    <div class="card mt-4">
-      <div class="card-header">
-        <div><div class="card-title">Top 15 States by Crime Volume</div><div class="card-subtitle">Cumulative 2015–2023</div></div>
-      </div>
-      <div class="card-body"><div class="chart-wrap-tall"><canvas id="chart-states"></canvas></div></div>
-    </div>
-  </div>
+        <nav class="nav">
+          <div class="nav-section">Navigation</div>
+          <div class="nav-item active" data-page="overview">
+            <span class="nav-icon">📊</span><span>Overview</span>
+          </div>
+          <div class="nav-item" data-page="predict">
+            <span class="nav-icon">🤖</span><span>Predict Crime Risk</span>
+          </div>
+          <div class="nav-item" data-page="hotspot">
+            <span class="nav-icon">🗺️</span><span>Hotspot Map</span>
+          </div>
+          <div class="nav-item" data-page="analytics">
+            <span class="nav-icon">📈</span><span>Analytics</span>
+          </div>
+          <div class="nav-item" data-page="forecast">
+            <span class="nav-icon">🔮</span><span>Forecast</span>
+          </div>
+          <div class="nav-section" style="margin-top: 12px">Models</div>
+          <div class="nav-item" data-page="models">
+            <span class="nav-icon">⚙️</span><span>Model Info</span>
+          </div>
+        </nav>
 
-  <!-- ─── PAGE: PREDICT ─── -->
-  <div class="page" id="page-predict">
-    <div class="predict-grid" style="margin-top:24px">
-      <!-- Form -->
-      <div class="card">
-        <div class="card-header"><div class="card-title">🤖 Crime Risk Predictor</div></div>
-        <div class="card-body">
-          <div class="form-group">
-            <label class="form-label">State / Union Territory</label>
-            <select class="form-control" id="p-state"></select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Crime Type</label>
-            <select class="form-control" id="p-crime"></select>
-          </div>
-          <div class="grid-2" style="gap:12px">
-            <div class="form-group">
-              <label class="form-label">Year</label>
-              <select class="form-control" id="p-year">
-                <option>2024</option><option>2025</option><option>2026</option>
-              </select>
+        <div class="sidebar-stats">
+          <div class="ss-row">
+            <div class="ss-item">
+              <div class="ss-val" id="ss-rf">--</div>
+              <div class="ss-lbl">RF Acc</div>
             </div>
-            <div class="form-group">
-              <label class="form-label">Month</label>
-              <select class="form-control" id="p-month">
-                <option value="1">January</option><option value="2">February</option>
-                <option value="3">March</option><option value="4">April</option>
-                <option value="5">May</option><option value="6">June</option>
-                <option value="7">July</option><option value="8">August</option>
-                <option value="9">September</option><option value="10">October</option>
-                <option value="11">November</option><option value="12">December</option>
-              </select>
+            <div class="ss-item">
+              <div class="ss-val" id="ss-gb">--</div>
+              <div class="ss-lbl">GBM Acc</div>
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">Area Type</label>
-            <select class="form-control" id="p-urban">
-              <option>Urban</option><option>Semi-Urban</option><option>Rural</option>
-            </select>
+          <div style="font-size: 10px; color: var(--text3); text-align: center">
+            NCRB India Dataset · 2015–2023
           </div>
-          <div class="form-group">
-            <label class="form-label">Literacy Rate (%): <span id="lbl-literacy">70</span></label>
-            <div class="range-wrap">
-              <input type="range" min="40" max="100" value="70" id="p-literacy"
-                oninput="document.getElementById('lbl-literacy').textContent=this.value"/>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Unemployment Rate (%): <span id="lbl-unemploy">8</span></label>
-            <div class="range-wrap">
-              <input type="range" min="1" max="30" value="8" id="p-unemploy"
-                oninput="document.getElementById('lbl-unemploy').textContent=this.value"/>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Poverty Index: <span id="lbl-poverty">0.30</span></label>
-            <div class="range-wrap">
-              <input type="range" min="0" max="100" value="30" id="p-poverty"
-                oninput="document.getElementById('lbl-poverty').textContent=(this.value/100).toFixed(2)"/>
-            </div>
-          </div>
-          <button class="btn-predict" id="btn-predict" onclick="runPredict()">
-            Predict Crime Risk Level
-          </button>
         </div>
-      </div>
+      </aside>
+      <div class="overlay" onclick="toggleSidebar()"></div>
 
-      <!-- Results -->
-      <div>
-        <div class="card mb-4" id="result-box">
-          <div class="card-header"><div class="card-title">Prediction Results</div></div>
-          <div class="card-body" id="result-body">
-            <div style="text-align:center;padding:40px 0;color:var(--text3)">
-              <div style="font-size:36px;margin-bottom:12px">🤖</div>
-              <div>Fill in the form and click Predict</div>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">How It Works</div></div>
-          <div class="card-body" style="font-size:13px;color:var(--text2);line-height:1.7">
-            <p>Two ML models analyze the input features:</p>
-            <ul style="margin:10px 0 0 16px;display:flex;flex-direction:column;gap:6px">
-              <li><strong style="color:var(--green)">Random Forest</strong> — 150 decision trees, ensemble voting</li>
-              <li><strong style="color:var(--accent2)">Gradient Boosting</strong> — Sequential error correction</li>
-            </ul>
-            <div class="divider"></div>
-            <p>Output: <strong style="color:var(--red)">High</strong> / <strong style="color:var(--gold)">Medium</strong> / <strong style="color:var(--green)">Low</strong> crime risk level with confidence probabilities.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ─── PAGE: HOTSPOT ─── -->
-  <div class="page" id="page-hotspot">
-    <div class="card" style="margin-top:24px">
-      <div class="card-header">
-        <div><div class="card-title">🗺️ Crime Hotspot Map</div><div class="card-subtitle">Interactive geospatial view · India NCRB data</div></div>
-      </div>
-      <div class="map-controls">
-        <div>
-          <label class="form-label" style="margin-bottom:4px">State</label>
-          <select class="form-control" id="map-state" style="width:160px" onchange="loadHotspots()">
-            <option value="All">All States</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label" style="margin-bottom:4px">Year</label>
-          <select class="form-control" id="map-year" style="width:100px" onchange="loadHotspots()">
-            <option value="All">All Years</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label" style="margin-bottom:4px">Crime Type</label>
-          <select class="form-control" id="map-crime" style="width:160px" onchange="loadHotspots()">
-            <option value="All">All Crimes</option>
-          </select>
-        </div>
-        <div style="align-self:flex-end">
-          <div id="map-count" class="tag">-- locations</div>
-        </div>
-      </div>
-      <div id="hotspot-map"></div>
-    </div>
-  </div>
-
-  <!-- ─── PAGE: ANALYTICS ─── -->
-  <div class="page" id="page-analytics">
-    <div class="grid-2" style="margin-top:24px">
-      <div class="card">
-        <div class="card-header"><div class="card-title">Monthly Crime Pattern</div><div class="card-subtitle">Total crimes by month</div></div>
-        <div class="card-body"><div class="chart-wrap"><canvas id="chart-monthly"></canvas></div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title">State vs Crime Type</div><div class="card-subtitle">Top crime per state</div></div>
-        <div class="card-body" id="top-state-table" style="overflow-y:auto;max-height:280px">
-          <div style="color:var(--text3);text-align:center;padding:40px">Loading...</div>
-        </div>
-      </div>
-    </div>
-    <div class="card mt-4">
-      <div class="card-header"><div class="card-title">Crime Volume by Type</div><div class="card-subtitle">2015–2023 cumulative</div></div>
-      <div class="card-body"><div class="chart-wrap-tall"><canvas id="chart-crime-type"></canvas></div></div>
-    </div>
-  </div>
-
-  <!-- ─── PAGE: FORECAST ─── -->
-  <div class="page" id="page-forecast">
-    <div class="card" style="margin-top:24px">
-      <div class="card-header">
-        <div><div class="card-title">🔮 Crime Forecast 2024–2026</div><div class="card-subtitle">Linear trend extrapolation from historical NCRB data</div></div>
-      </div>
-      <div class="card-body">
-        <div class="forecast-controls">
+      <!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+      <div class="main">
+        <!-- HEADER -->
+        <div class="header">
           <div>
-            <label class="form-label">State</label>
-            <select class="form-control" id="fc-state" style="width:180px" onchange="loadForecast()"></select>
+            <button class="hamburger" onclick="toggleSidebar()">☰</button>
+            <div class="page-title" id="page-title">
+              Dashboard <span>Overview</span>
+            </div>
           </div>
-          <div>
-            <label class="form-label">Crime Type</label>
-            <select class="form-control" id="fc-crime" style="width:180px" onchange="loadForecast()"></select>
+
+
+          <div class="header-badges">
+            <div class="badge badge-rf" id="hdr-rf">RF: --%</div>
+            <div class="badge badge-gb" id="hdr-gb">GBM: --%</div>
+            <button class="logout" href="/logout">Logout</button>
+
+          </div>
+
+          <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+        </div>
+
+        <!-- ─── PAGE: OVERVIEW ─── -->
+        <div class="page active" id="page-overview">
+          <div class="stat-grid" style="margin-top: 24px">
+            <div class="stat-card blue">
+              <div class="stat-icon">📋</div>
+              <div class="stat-val" id="st-total">--</div>
+              <div class="stat-lbl">Total Crimes Recorded</div>
+              <div class="stat-sub">Across all states · 2015–2023</div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-icon">📍</div>
+              <div class="stat-val" id="st-state">--</div>
+              <div class="stat-lbl">Highest Crime State</div>
+              <div class="stat-sub">By cumulative count</div>
+            </div>
+            <div class="stat-card gold">
+              <div class="stat-icon">⚠️</div>
+              <div class="stat-val" id="st-crime">--</div>
+              <div class="stat-lbl">Most Common Crime</div>
+              <div class="stat-sub">National aggregate</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon">📈</div>
+              <div class="stat-val" id="st-growth">--</div>
+              <div class="stat-lbl">YoY Growth</div>
+              <div class="stat-sub">2015 vs 2023</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Crime Trend Over Years</div>
+                  <div class="card-subtitle">National total 2015–2023</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Crime Type Distribution</div>
+                  <div class="card-subtitle">Share by category</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrap"><canvas id="chart-pie"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-4">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Top 15 States by Crime Volume</div>
+                <div class="card-subtitle">Cumulative 2015–2023</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap-tall">
+                <canvas id="chart-states"></canvas>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="chart-wrap-tall"><canvas id="chart-forecast"></canvas></div>
-        <div id="forecast-insight" class="mt-4" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 18px;font-size:13px;color:var(--text2);line-height:1.6"></div>
+
+        <!-- ─── PAGE: PREDICT ─── -->
+        <div class="page" id="page-predict">
+          <div class="predict-grid" style="margin-top: 24px">
+            <!-- Form -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🤖 Crime Risk Predictor</div>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label class="form-label">State / Union Territory</label>
+                  <select class="form-control" id="p-state"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Crime Type</label>
+                  <select class="form-control" id="p-crime"></select>
+                </div>
+                <div class="grid-2" style="gap: 12px">
+                  <div class="form-group">
+                    <label class="form-label">Year</label>
+                    <select class="form-control" id="p-year">
+                      <option>2024</option>
+                      <option>2025</option>
+                      <option>2026</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Month</label>
+                    <select class="form-control" id="p-month">
+                      <option value="1">January</option>
+                      <option value="2">February</option>
+                      <option value="3">March</option>
+                      <option value="4">April</option>
+                      <option value="5">May</option>
+                      <option value="6">June</option>
+                      <option value="7">July</option>
+                      <option value="8">August</option>
+                      <option value="9">September</option>
+                      <option value="10">October</option>
+                      <option value="11">November</option>
+                      <option value="12">December</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Area Type</label>
+                  <select class="form-control" id="p-urban">
+                    <option>Urban</option>
+                    <option>Semi-Urban</option>
+                    <option>Rural</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label"
+                    >Literacy Rate (%): <span id="lbl-literacy">70</span></label
+                  >
+                  <div class="range-wrap">
+                    <input
+                      type="range"
+                      min="40"
+                      max="100"
+                      value="70"
+                      id="p-literacy"
+                      oninput="
+                        document.getElementById('lbl-literacy').textContent =
+                          this.value
+                      "
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label"
+                    >Unemployment Rate (%):
+                    <span id="lbl-unemploy">8</span></label
+                  >
+                  <div class="range-wrap">
+                    <input
+                      type="range"
+                      min="1"
+                      max="30"
+                      value="8"
+                      id="p-unemploy"
+                      oninput="
+                        document.getElementById('lbl-unemploy').textContent =
+                          this.value
+                      "
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label"
+                    >Poverty Index: <span id="lbl-poverty">0.30</span></label
+                  >
+                  <div class="range-wrap">
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value="30"
+                      id="p-poverty"
+                      oninput="
+                        document.getElementById('lbl-poverty').textContent = (
+                          this.value / 100
+                        ).toFixed(2)
+                      "
+                    />
+                  </div>
+                </div>
+                <button
+                  class="btn-predict"
+                  id="btn-predict"
+                  onclick="runPredict()"
+                >
+                  Predict Crime Risk Level
+                </button>
+              </div>
+            </div>
+
+            <!-- Results -->
+            <div>
+              <div class="card mb-4" id="result-box">
+                <div class="card-header">
+                  <div class="card-title">Prediction Results</div>
+                </div>
+                <div class="card-body" id="result-body">
+                  <div
+                    style="
+                      text-align: center;
+                      padding: 40px 0;
+                      color: var(--text3);
+                    "
+                  >
+                    <div style="font-size: 36px; margin-bottom: 12px">🤖</div>
+                    <div>Fill in the form and click Predict</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">How It Works</div>
+                </div>
+                <div
+                  class="card-body"
+                  style="font-size: 13px; color: var(--text2); line-height: 1.7"
+                >
+                  <p>Two ML models analyze the input features:</p>
+                  <ul
+                    style="
+                      margin: 10px 0 0 16px;
+                      display: flex;
+                      flex-direction: column;
+                      gap: 6px;
+                    "
+                  >
+                    <li>
+                      <strong style="color: var(--green)">Random Forest</strong>
+                      — 150 decision trees, ensemble voting
+                    </li>
+                    <li>
+                      <strong style="color: var(--accent2)"
+                        >Gradient Boosting</strong
+                      >
+                      — Sequential error correction
+                    </li>
+                  </ul>
+                  <div class="divider"></div>
+                  <p>
+                    Output: <strong style="color: var(--red)">High</strong> /
+                    <strong style="color: var(--gold)">Medium</strong> /
+                    <strong style="color: var(--green)">Low</strong> crime risk
+                    level with confidence probabilities.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── PAGE: HOTSPOT ─── -->
+        <div class="page" id="page-hotspot">
+          <div class="card" style="margin-top: 24px">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🗺️ Crime Hotspot Map</div>
+                <div class="card-subtitle">
+                  Interactive geospatial view · India NCRB data
+                </div>
+              </div>
+            </div>
+            <div class="map-controls">
+              <div>
+                <label class="form-label" style="margin-bottom: 4px"
+                  >State</label
+                >
+                <select
+                  class="form-control"
+                  id="map-state"
+                  style="width: 160px"
+                  onchange="loadHotspots()"
+                >
+                  <option value="All">All States</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom: 4px"
+                  >Year</label
+                >
+                <select
+                  class="form-control"
+                  id="map-year"
+                  style="width: 100px"
+                  onchange="loadHotspots()"
+                >
+                  <option value="All">All Years</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="margin-bottom: 4px"
+                  >Crime Type</label
+                >
+                <select
+                  class="form-control"
+                  id="map-crime"
+                  style="width: 160px"
+                  onchange="loadHotspots()"
+                >
+                  <option value="All">All Crimes</option>
+                </select>
+              </div>
+              <div style="align-self: flex-end">
+                <div id="map-count" class="tag">-- locations</div>
+              </div>
+            </div>
+            <div id="hotspot-map"></div>
+          </div>
+        </div>
+
+        <!-- ─── PAGE: ANALYTICS ─── -->
+        <div class="page" id="page-analytics">
+          <div class="grid-2" style="margin-top: 24px">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Monthly Crime Pattern</div>
+                <div class="card-subtitle">Total crimes by month</div>
+              </div>
+              <div class="card-body">
+                <div class="chart-wrap">
+                  <canvas id="chart-monthly"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">State vs Crime Type</div>
+                <div class="card-subtitle">Top crime per state</div>
+              </div>
+              <div
+                class="card-body"
+                id="top-state-table"
+                style="overflow-y: auto; max-height: 280px"
+              >
+                <div
+                  style="color: var(--text3); text-align: center; padding: 40px"
+                >
+                  Loading...
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card mt-4">
+            <div class="card-header">
+              <div class="card-title">Crime Volume by Type</div>
+              <div class="card-subtitle">2015–2023 cumulative</div>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap-tall">
+                <canvas id="chart-crime-type"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── PAGE: FORECAST ─── -->
+        <div class="page" id="page-forecast">
+          <div class="card" style="margin-top: 24px">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🔮 Crime Forecast 2024–2026</div>
+                <div class="card-subtitle">
+                  Linear trend extrapolation from historical NCRB data
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="forecast-controls">
+                <div>
+                  <label class="form-label">State</label>
+                  <select
+                    class="form-control"
+                    id="fc-state"
+                    style="width: 180px"
+                    onchange="loadForecast()"
+                  ></select>
+                </div>
+                <div>
+                  <label class="form-label">Crime Type</label>
+                  <select
+                    class="form-control"
+                    id="fc-crime"
+                    style="width: 180px"
+                    onchange="loadForecast()"
+                  ></select>
+                </div>
+              </div>
+              <div class="chart-wrap-tall">
+                <canvas id="chart-forecast"></canvas>
+              </div>
+              <div
+                id="forecast-insight"
+                class="mt-4"
+                style="
+                  background: var(--bg3);
+                  border: 1px solid var(--border);
+                  border-radius: 8px;
+                  padding: 14px 18px;
+                  font-size: 13px;
+                  color: var(--text2);
+                  line-height: 1.6;
+                "
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── PAGE: MODELS ─── -->
+        <div class="page" id="page-models">
+          <div class="predict-grid" style="margin-top: 24px">
+            <div>
+              <div class="model-cards">
+                <div class="model-card">
+                  <div class="model-acc text-accent" id="m-rf-acc">--%</div>
+                  <div class="model-name">Random Forest Accuracy</div>
+                </div>
+                <div class="model-card">
+                  <div
+                    class="model-acc"
+                    style="color: var(--accent2)"
+                    id="m-gb-acc"
+                  >
+                    --%
+                  </div>
+                  <div class="model-name">Gradient Boosting Accuracy</div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Random Forest</div>
+                </div>
+                <div
+                  class="card-body"
+                  style="font-size: 13px; color: var(--text2); line-height: 1.8"
+                >
+                  <p>
+                    <strong style="color: var(--accent)">Type:</strong> Ensemble
+                    of 150 Decision Trees
+                  </p>
+                  <p>
+                    <strong style="color: var(--accent)">Max Depth:</strong> 15
+                  </p>
+                  <p>
+                    <strong style="color: var(--accent)">Strategy:</strong>
+                    Bagging — each tree trained on random subset of data and
+                    features. Final prediction by majority vote.
+                  </p>
+                  <p>
+                    <strong style="color: var(--accent)">Strengths:</strong>
+                    Robust to overfitting, handles missing values, interpretable
+                    feature importances.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="card mb-4">
+                <div class="card-header">
+                  <div class="card-title">Gradient Boosting</div>
+                </div>
+                <div
+                  class="card-body"
+                  style="font-size: 13px; color: var(--text2); line-height: 1.8"
+                >
+                  <p>
+                    <strong style="color: var(--accent2)">Type:</strong>
+                    Sequential Boosting Ensemble
+                  </p>
+                  <p>
+                    <strong style="color: var(--accent2)">Estimators:</strong>
+                    200 · LR: 0.08 · Depth: 6
+                  </p>
+                  <p>
+                    <strong style="color: var(--accent2)">Strategy:</strong>
+                    Each tree corrects errors of previous. Minimizes loss
+                    function iteratively.
+                  </p>
+                  <p>
+                    <strong style="color: var(--accent2)">Strengths:</strong>
+                    Higher accuracy on structured data, handles class imbalance
+                    well.
+                  </p>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Target Variable</div>
+                </div>
+                <div
+                  class="card-body"
+                  style="font-size: 13px; color: var(--text2); line-height: 1.8"
+                >
+                  <p>
+                    Crime Risk Level: <span class="pill pill-low">Low</span>
+                    <span class="pill pill-med">Medium</span>
+                    <span class="pill pill-high">High</span>
+                  </p>
+                  <p style="margin-top: 10px">
+                    Based on crime rate per lakh population, divided at 33rd and
+                    66th percentile thresholds from NCRB historical data.
+                  </p>
+                  <div class="divider"></div>
+                  <p>
+                    <strong style="color: var(--text)">Dataset:</strong>
+                    NCRB-style India synthetic data · 2015–2023 · 20 states · 14
+                    crime types · 2,520 records
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="footer">
+          <p>© 2026 CrimeScope India • Built with using ML</p>
+        </footer>
       </div>
+      <!-- /main -->
     </div>
-  </div>
+    <!-- /shell -->
 
-  <!-- ─── PAGE: MODELS ─── -->
-  <div class="page" id="page-models">
-    <div class="predict-grid" style="margin-top:24px">
-      <div>
-        <div class="model-cards">
-          <div class="model-card">
-            <div class="model-acc text-accent" id="m-rf-acc">--%</div>
-            <div class="model-name">Random Forest Accuracy</div>
-          </div>
-          <div class="model-card">
-            <div class="model-acc" style="color:var(--accent2)" id="m-gb-acc">--%</div>
-            <div class="model-name">Gradient Boosting Accuracy</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">Random Forest</div></div>
-          <div class="card-body" style="font-size:13px;color:var(--text2);line-height:1.8">
-            <p><strong style="color:var(--accent)">Type:</strong> Ensemble of 150 Decision Trees</p>
-            <p><strong style="color:var(--accent)">Max Depth:</strong> 15</p>
-            <p><strong style="color:var(--accent)">Strategy:</strong> Bagging — each tree trained on random subset of data and features. Final prediction by majority vote.</p>
-            <p><strong style="color:var(--accent)">Strengths:</strong> Robust to overfitting, handles missing values, interpretable feature importances.</p>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="card mb-4">
-          <div class="card-header"><div class="card-title">Gradient Boosting</div></div>
-          <div class="card-body" style="font-size:13px;color:var(--text2);line-height:1.8">
-            <p><strong style="color:var(--accent2)">Type:</strong> Sequential Boosting Ensemble</p>
-            <p><strong style="color:var(--accent2)">Estimators:</strong> 200 · LR: 0.08 · Depth: 6</p>
-            <p><strong style="color:var(--accent2)">Strategy:</strong> Each tree corrects errors of previous. Minimizes loss function iteratively.</p>
-            <p><strong style="color:var(--accent2)">Strengths:</strong> Higher accuracy on structured data, handles class imbalance well.</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">Target Variable</div></div>
-          <div class="card-body" style="font-size:13px;color:var(--text2);line-height:1.8">
-            <p>Crime Risk Level: <span class="pill pill-low">Low</span> <span class="pill pill-med">Medium</span> <span class="pill pill-high">High</span></p>
-            <p style="margin-top:10px">Based on crime rate per lakh population, divided at 33rd and 66th percentile thresholds from NCRB historical data.</p>
-            <div class="divider"></div>
-            <p><strong style="color:var(--text)">Dataset:</strong> NCRB-style India synthetic data · 2015–2023 · 20 states · 14 crime types · 2,520 records</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-<footer style="
-padding:14px;
-text-align:center;
-font-size:12px;
-color:var(--text3);
-border-top:1px solid var(--border);
-margin-top:20px;">
-© 2026 CrimeScope India · Built with ❤️ using ML + Flask  
-</footer>
+    <script>
 
-</div><!-- /main -->
-</div><!-- /shell -->
 
-<script>
-// ════════════════════════════════════════════════════════
-// CONFIG
-// ════════════════════════════════════════════════════════
-const API = window.location.origin;
-const MONTHS = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      // ════════════════════════════════════════════════════════
+      // CONFIG
+      // ════════════════════════════════════════════════════════
+      const API = window.location.origin;
+      const MONTHS = [
+        "",
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
+      ];
 
-let META = {};
-let leafletMap = null;
-let hotspotCircles = [];
-let chartInstances = {};
-let analyticsLoaded = false;
-let forecastLoaded  = false;
+      let META = {};
+      let leafletMap = null;
+      let hotspotCircles = [];
+      let chartInstances = {};
+      let analyticsLoaded = false;
+      let forecastLoaded = false;
 
-// ════════════════════════════════════════════════════════
-// NAVIGATION
-// ════════════════════════════════════════════════════════
-document.querySelectorAll(".nav-item").forEach(item => {
-  item.addEventListener("click", () => {
-    const page = item.dataset.page;
-    document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    item.classList.add("active");
-    document.getElementById("page-"+page).classList.add("active");
-    const titles = {overview:"Dashboard Overview",predict:"Predict Crime Risk",hotspot:"Hotspot Map",analytics:"Analytics",forecast:"Forecast",models:"Model Information"};
-    document.getElementById("page-title").innerHTML = titles[page] || page;
-    if(page==="hotspot" && !leafletMap) initMap();
-    if(page==="analytics" && !analyticsLoaded) loadAnalytics();
-    if(page==="forecast" && !forecastLoaded) { forecastLoaded=true; loadForecast(); }
-  });
-});
+      // ════════════════════════════════════════════════════════
+      // NAVIGATION
+      // ════════════════════════════════════════════════════════
+      document.querySelectorAll(".nav-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          document.querySelector(".sidebar").classList.remove("active");
+          document.querySelector(".overlay")?.classList.remove("active");
+          const page = item.dataset.page;
+          document
+            .querySelectorAll(".nav-item")
+            .forEach((i) => i.classList.remove("active"));
+          document
+            .querySelectorAll(".page")
+            .forEach((p) => p.classList.remove("active"));
+          item.classList.add("active");
+          document.getElementById("page-" + page).classList.add("active");
+          const titles = {
+            overview: "Dashboard Overview",
+            predict: "Predict Crime Risk",
+            hotspot: "Hotspot Map",
+            analytics: "Analytics",
+            forecast: "Forecast",
+            models: "Model Information",
+          };
+          document.getElementById("page-title").innerHTML =
+            titles[page] || page;
+          if (page === "hotspot" && !leafletMap) initMap();
+          if (page === "analytics" && !analyticsLoaded) loadAnalytics();
+          if (page === "forecast" && !forecastLoaded) {
+            forecastLoaded = true;
+            loadForecast();
+          }
+        });
+      });
 
-// ════════════════════════════════════════════════════════
-// INIT — load meta
-// ════════════════════════════════════════════════════════
-async function init() {
-  const [meta, stats] = await Promise.all([
-    fetch(API+"/api/meta").then(r=>r.json()),
-    fetch(API+"/api/stats").then(r=>r.json()),
-  ]);
-  META = meta;
+      // ════════════════════════════════════════════════════════
+      // INIT — load meta
+      // ════════════════════════════════════════════════════════
+      async function init() {
+        const [meta, stats] = await Promise.all([
+          fetch(API + "/api/meta").then((r) => r.json()),
+          fetch(API + "/api/stats").then((r) => r.json()),
+        ]);
+        META = meta;
 
-  // Sidebar accuracy
-  document.getElementById("ss-rf").textContent = meta.rf_accuracy+"%";
-  document.getElementById("ss-gb").textContent = meta.xgb_accuracy+"%";
-  document.getElementById("hdr-rf").textContent = "RF: "+meta.rf_accuracy+"%";
-  document.getElementById("hdr-gb").textContent = "GBM: "+meta.xgb_accuracy+"%";
-  document.getElementById("m-rf-acc").textContent = meta.rf_accuracy+"%";
-  document.getElementById("m-gb-acc").textContent = meta.xgb_accuracy+"%";
+        // Sidebar accuracy
+        document.getElementById("ss-rf").textContent = meta.rf_accuracy + "%";
+        document.getElementById("ss-gb").textContent = meta.xgb_accuracy + "%";
+        document.getElementById("hdr-rf").textContent =
+          "RF: " + meta.rf_accuracy + "%";
+        document.getElementById("hdr-gb").textContent =
+          "GBM: " + meta.xgb_accuracy + "%";
+        document.getElementById("m-rf-acc").textContent =
+          meta.rf_accuracy + "%";
+        document.getElementById("m-gb-acc").textContent =
+          meta.xgb_accuracy + "%";
 
-  // Stat cards
-  document.getElementById("st-total").textContent  = fmtNum(stats.total_crimes);
-  document.getElementById("st-state").textContent  = stats.highest_state;
-  document.getElementById("st-crime").textContent  = stats.highest_crime;
-  document.getElementById("st-growth").textContent = "+"+stats.yoy_growth_pct+"%";
+        // Stat cards
+        document.getElementById("st-total").textContent = fmtNum(
+          stats.total_crimes,
+        );
+        document.getElementById("st-state").textContent = stats.highest_state;
+        document.getElementById("st-crime").textContent = stats.highest_crime;
+        document.getElementById("st-growth").textContent =
+          "+" + stats.yoy_growth_pct + "%";
 
-  // Populate dropdowns
-  populateSelects(meta.states, meta.crime_types, meta.years);
+        // Populate dropdowns
+        populateSelects(meta.states, meta.crime_types, meta.years);
 
-  // Load overview charts
-  await loadOverview();
-}
+        // Load overview charts
+        await loadOverview();
+      }
 
-// load saved theme
-window.onload = function(){
-  const saved = localStorage.getItem("theme");
-  if(saved === "light"){
-    document.body.classList.add("light");
-  }
-}
+      function fmtNum(n) {
+        if (n >= 1e7) return (n / 1e7).toFixed(1) + "Cr";
+        if (n >= 1e5) return (n / 1e5).toFixed(1) + "L";
+        return n.toLocaleString("en-IN");
+      }
 
-function fmtNum(n) {
-  if(n>=1e7) return (n/1e7).toFixed(1)+"Cr";
-  if(n>=1e5) return (n/1e5).toFixed(1)+"L";
-  return n.toLocaleString("en-IN");
-}
+      function populateSelects(states, crimes, years) {
+        ["p-state", "map-state", "fc-state"].forEach((id) => {
+          const sel = document.getElementById(id);
+          const hasAll =
+            id.includes("map") || id.includes("fc") ? false : false;
+          if (id === "map-state") {
+            sel.innerHTML = '<option value="All">All States</option>';
+          } else {
+            sel.innerHTML = "";
+          }
+          states.forEach((s) => sel.add(new Option(s, s)));
+        });
 
-function populateSelects(states, crimes, years) {
-  ["p-state","map-state","fc-state"].forEach(id => {
-    const sel = document.getElementById(id);
-    const hasAll = id.includes("map") || id.includes("fc") ? false : false;
-    if(id==="map-state") {
-      sel.innerHTML = '<option value="All">All States</option>';
-    } else {
-      sel.innerHTML = "";
-    }
-    states.forEach(s => sel.add(new Option(s,s)));
-  });
+        ["p-crime", "map-crime", "fc-crime"].forEach((id) => {
+          const sel = document.getElementById(id);
+          if (id === "map-crime")
+            sel.innerHTML = '<option value="All">All Crimes</option>';
+          else sel.innerHTML = "";
+          crimes.forEach((c) => sel.add(new Option(c, c)));
+        });
 
-  ["p-crime","map-crime","fc-crime"].forEach(id => {
-    const sel = document.getElementById(id);
-    if(id==="map-crime") sel.innerHTML = '<option value="All">All Crimes</option>';
-    else sel.innerHTML = "";
-    crimes.forEach(c => sel.add(new Option(c,c)));
-  });
+        const mapYear = document.getElementById("map-year");
+        years.forEach((y) => mapYear.add(new Option(y, y)));
+      }
+      // ════════════════════════════════════════════════════════
+      // OVERVIEW CHARTS
+      // ════════════════════════════════════════════════════════
+      async function loadOverview() {
+        const data = await fetch(API + "/api/analytics").then((r) => r.json());
 
-  const mapYear = document.getElementById("map-year");
-  years.forEach(y => mapYear.add(new Option(y,y)));
-}
+        const palette = [
+          "#38bdf8",
+          "#818cf8",
+          "#34d399",
+          "#fbbf24",
+          "#f87171",
+          "#a78bfa",
+          "#fb923c",
+          "#4ade80",
+          "#f472b6",
+          "#60a5fa",
+          "#e879f9",
+          "#94a3b8",
+          "#2dd4bf",
+          "#facc15",
+        ];
 
-// ════════════════════════════════════════════════════════
-// OVERVIEW CHARTS
-// ════════════════════════════════════════════════════════
-async function loadOverview() {
-  const data = await fetch(API+"/api/analytics").then(r=>r.json());
+        // Trend line chart
+        mkChart("chart-trend", "line", {
+          labels: data.by_year.labels,
+          datasets: [
+            {
+              label: "Total Crimes",
+              data: data.by_year.values,
+              borderColor: "#38bdf8",
+              backgroundColor: "rgba(56,189,248,.12)",
+              borderWidth: 2.5,
+              tension: 0.4,
+              fill: true,
+              pointRadius: 5,
+              pointBackgroundColor: "#38bdf8",
+              pointBorderColor: "#060b14",
+              pointBorderWidth: 2,
+            },
+          ],
+        });
 
-  const palette = [
-    "#38bdf8","#818cf8","#34d399","#fbbf24","#f87171","#a78bfa",
-    "#fb923c","#4ade80","#f472b6","#60a5fa","#e879f9","#94a3b8","#2dd4bf","#facc15"
-  ];
+        // Pie
+        mkChart(
+          "chart-pie",
+          "doughnut",
+          {
+            labels: data.by_type.labels,
+            datasets: [
+              {
+                data: data.by_type.values,
+                backgroundColor: palette,
+                borderWidth: 1,
+                borderColor: "#0d1520",
+              },
+            ],
+          },
+          {
+            plugins: {
+              legend: {
+                position: "right",
+                labels: { color: "#7a9bbe", font: { size: 11 }, boxWidth: 12 },
+              },
+            },
+          },
+        );
 
-  // Trend line chart
-  mkChart("chart-trend","line",{
-    labels: data.by_year.labels,
-    datasets:[{
-      label:"Total Crimes",
-      data: data.by_year.values,
-      borderColor:"#38bdf8",backgroundColor:"rgba(56,189,248,.12)",
-      borderWidth:2.5,tension:.4,fill:true,pointRadius:5,
-      pointBackgroundColor:"#38bdf8",pointBorderColor:"#060b14",pointBorderWidth:2
-    }]
-  });
+        // State bar
+        mkChart(
+          "chart-states",
+          "bar",
+          {
+            labels: data.by_state.labels,
+            datasets: [
+              {
+                label: "Total Crimes",
+                data: data.by_state.values,
+                backgroundColor: data.by_state.labels.map(
+                  (_, i) => palette[i % palette.length] + "cc",
+                ),
+                borderRadius: 5,
+                borderSkipped: false,
+              },
+            ],
+          },
+          { indexAxis: "y" },
+        );
+      }
 
-  // Pie
-  mkChart("chart-pie","doughnut",{
-    labels: data.by_type.labels,
-    datasets:[{ data: data.by_type.values, backgroundColor: palette, borderWidth:1, borderColor:"#0d1520" }]
-  },{plugins:{legend:{position:"right",labels:{color:"#7a9bbe",font:{size:11},boxWidth:12}}}});
+      // ════════════════════════════════════════════════════════
+      // ANALYTICS
+      // ════════════════════════════════════════════════════════
+      async function loadAnalytics() {
+        analyticsLoaded = true;
+        const data = await fetch(API + "/api/analytics").then((r) => r.json());
 
-  // State bar
-  mkChart("chart-states","bar",{
-    labels: data.by_state.labels,
-    datasets:[{
-      label:"Total Crimes",
-      data: data.by_state.values,
-      backgroundColor: data.by_state.labels.map((_,i)=>palette[i%palette.length]+"cc"),
-      borderRadius:5,borderSkipped:false
-    }]
-  },{indexAxis:"y"});
-}
+        const palette = [
+          "#38bdf8",
+          "#818cf8",
+          "#34d399",
+          "#fbbf24",
+          "#f87171",
+          "#a78bfa",
+          "#fb923c",
+          "#4ade80",
+          "#f472b6",
+          "#60a5fa",
+          "#e879f9",
+          "#94a3b8",
+          "#2dd4bf",
+          "#facc15",
+        ];
 
-// ════════════════════════════════════════════════════════
-// ANALYTICS
-// ════════════════════════════════════════════════════════
-async function loadAnalytics() {
-  analyticsLoaded = true;
-  const data = await fetch(API+"/api/analytics").then(r=>r.json());
+        // Monthly
+        mkChart("chart-monthly", "bar", {
+          labels: data.by_month.labels.map((m) => MONTHS[m]),
+          datasets: [
+            {
+              label: "Crimes",
+              data: data.by_month.values,
+              backgroundColor: palette,
+              borderRadius: 6,
+            },
+          ],
+        });
 
-  const palette = ["#38bdf8","#818cf8","#34d399","#fbbf24","#f87171","#a78bfa","#fb923c","#4ade80","#f472b6","#60a5fa","#e879f9","#94a3b8","#2dd4bf","#facc15"];
+        // Crime type bar
+        mkChart("chart-crime-type", "bar", {
+          labels: data.by_type.labels,
+          datasets: [
+            {
+              label: "Total Crimes",
+              data: data.by_type.values,
+              backgroundColor: data.by_type.labels.map(
+                (_, i) => palette[i % palette.length],
+              ),
+              borderRadius: 5,
+            },
+          ],
+        });
 
-  // Monthly
-  mkChart("chart-monthly","bar",{
-    labels: data.by_month.labels.map(m=>MONTHS[m]),
-    datasets:[{
-      label:"Crimes",
-      data: data.by_month.values,
-      backgroundColor:palette,borderRadius:6
-    }]
-  });
-
-  // Crime type bar
-  mkChart("chart-crime-type","bar",{
-    labels: data.by_type.labels,
-    datasets:[{
-      label:"Total Crimes",
-      data: data.by_type.values,
-      backgroundColor: data.by_type.labels.map((_,i)=>palette[i%palette.length]),
-      borderRadius:5
-    }]
-  });
-
-  // Top state per crime table
-  const tbl = document.getElementById("top-state-table");
-  tbl.innerHTML = `<table class="data-table">
+        // Top state per crime table
+        const tbl = document.getElementById("top-state-table");
+        tbl.innerHTML = `<table class="data-table">
     <thead><tr><th>Crime Type</th><th>Highest State</th><th>Count</th></tr></thead>
-    <tbody>${data.top_state_per_crime.map(r=>`
+    <tbody>${data.top_state_per_crime
+      .map(
+        (r) => `
       <tr>
         <td>${r.crime_type}</td>
         <td><span style="color:var(--accent)">${r.state}</span></td>
         <td>${fmtNum(r.crime_count)}</td>
-      </tr>`).join("")}
+      </tr>`,
+      )
+      .join("")}
     </tbody></table>`;
-}
+      }
 
-// ════════════════════════════════════════════════════════
-// HOTSPOT MAP
-// ════════════════════════════════════════════════════════
-function initMap() {
-  leafletMap = L.map("hotspot-map",{zoomControl:true}).setView([22.5,82.5],5);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
-    attribution:"CARTO",subdomains:"abcd",maxZoom:19
-  }).addTo(leafletMap);
-  loadHotspots();
-}
+      // ════════════════════════════════════════════════════════
+      // HOTSPOT MAP
+      // ════════════════════════════════════════════════════════
+      function initMap() {
+        leafletMap = L.map("hotspot-map", { zoomControl: true }).setView(
+          [22.5, 82.5],
+          5,
+        );
+        L.tileLayer(
+          "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+          {
+            attribution: "CARTO",
+            subdomains: "abcd",
+            maxZoom: 19,
+          },
+        ).addTo(leafletMap);
+        loadHotspots();
+      }
 
-async function loadHotspots() {
-  if(!leafletMap) return;
-  const state = document.getElementById("map-state").value;
-  const year  = document.getElementById("map-year").value;
-  const crime = document.getElementById("map-crime").value;
+      async function loadHotspots() {
+        if (!leafletMap) return;
+        const state = document.getElementById("map-state").value;
+        const year = document.getElementById("map-year").value;
+        const crime = document.getElementById("map-crime").value;
 
-  const params = new URLSearchParams({state,year,crime});
-  const data   = await fetch(API+"/api/hotspots?"+params).then(r=>r.json());
+        const params = new URLSearchParams({ state, year, crime });
+        const data = await fetch(API + "/api/hotspots?" + params).then((r) =>
+          r.json(),
+        );
 
-  hotspotCircles.forEach(c=>c.remove());
-  hotspotCircles=[];
+        hotspotCircles.forEach((c) => c.remove());
+        hotspotCircles = [];
 
-  const maxC = Math.max(...data.map(d=>d.total_crimes),1);
+        const maxC = Math.max(...data.map((d) => d.total_crimes), 1);
 
-  data.forEach(d => {
-    const color = d.intensity > .66 ? "#ef4444" : d.intensity > .33 ? "#f59e0b" : "#22c55e";
-    const c = L.circleMarker([d.latitude,d.longitude],{
-      radius: d.radius,
-      fillColor: color,
-      color: color,
-      weight:1,opacity:.7,fillOpacity:.45
-    }).addTo(leafletMap)
-      .bindPopup(`<b>${d.state}</b><br>Total Crimes: <b>${fmtNum(d.total_crimes)}</b><br>Top Crime: <b>${d.top_crime}</b>`);
-    hotspotCircles.push(c);
-  });
+        data.forEach((d) => {
+          const color =
+            d.intensity > 0.66
+              ? "#ef4444"
+              : d.intensity > 0.33
+                ? "#f59e0b"
+                : "#22c55e";
+          const c = L.circleMarker([d.latitude, d.longitude], {
+            radius: d.radius,
+            fillColor: color,
+            color: color,
+            weight: 1,
+            opacity: 0.7,
+            fillOpacity: 0.45,
+          })
+            .addTo(leafletMap)
+            .bindPopup(
+              `<b>${d.state}</b><br>Total Crimes: <b>${fmtNum(d.total_crimes)}</b><br>Top Crime: <b>${d.top_crime}</b>`,
+            );
+          hotspotCircles.push(c);
+        });
 
-  document.getElementById("map-count").textContent = data.length+" locations";
-}
+        document.getElementById("map-count").textContent =
+          data.length + " locations";
+      }
 
-// ════════════════════════════════════════════════════════
-// FORECAST
-// ════════════════════════════════════════════════════════
-async function loadForecast() {
-  const state = document.getElementById("fc-state").value;
-  const crime = document.getElementById("fc-crime").value;
-  if(!state||!crime) return;
+      // ════════════════════════════════════════════════════════
+      // FORECAST
+      // ════════════════════════════════════════════════════════
+      async function loadForecast() {
+        const state = document.getElementById("fc-state").value;
+        const crime = document.getElementById("fc-crime").value;
+        if (!state || !crime) return;
 
-  const data = await fetch(`${API}/api/forecast?state=${encodeURIComponent(state)}&crime=${encodeURIComponent(crime)}`).then(r=>r.json());
+        const data = await fetch(
+          `${API}/api/forecast?state=${encodeURIComponent(state)}&crime=${encodeURIComponent(crime)}`,
+        ).then((r) => r.json());
 
-  const allYears  = [...data.historical.years, ...data.forecast.years];
-  const histVals  = [...data.historical.counts, ...data.forecast.years.map(()=>null)];
-  const fcVals    = [...data.historical.years.map(()=>null), ...(data.historical.counts.slice(-1)), ...data.forecast.counts];
-  const fcYears   = [data.historical.years.slice(-1)[0], ...data.forecast.years];
+        const allYears = [...data.historical.years, ...data.forecast.years];
+        const histVals = [
+          ...data.historical.counts,
+          ...data.forecast.years.map(() => null),
+        ];
+        const fcVals = [
+          ...data.historical.years.map(() => null),
+          ...data.historical.counts.slice(-1),
+          ...data.forecast.counts,
+        ];
+        const fcYears = [
+          data.historical.years.slice(-1)[0],
+          ...data.forecast.years,
+        ];
 
-  if(chartInstances["chart-forecast"]) chartInstances["chart-forecast"].destroy();
-  const ctx = document.getElementById("chart-forecast").getContext("2d");
-  chartInstances["chart-forecast"] = new Chart(ctx,{
-    type:"line",
-    data:{
-      labels: allYears,
-      datasets:[
-        {label:"Historical",data:histVals,borderColor:"#38bdf8",backgroundColor:"rgba(56,189,248,.1)",borderWidth:2.5,tension:.4,fill:true,pointRadius:5,pointBackgroundColor:"#38bdf8"},
-        {label:"Forecast (Trend)",data:[...data.historical.years.map(()=>null),...data.forecast.counts],borderColor:"#f87171",backgroundColor:"rgba(248,113,113,.08)",borderWidth:2.5,borderDash:[6,4],tension:.4,fill:true,pointRadius:5,pointBackgroundColor:"#f87171"}
-      ]
-    },
-    options: chartOpts({})
-  });
+        if (chartInstances["chart-forecast"])
+          chartInstances["chart-forecast"].destroy();
+        const ctx = document.getElementById("chart-forecast").getContext("2d");
+        chartInstances["chart-forecast"] = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: allYears,
+            datasets: [
+              {
+                label: "Historical",
+                data: histVals,
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56,189,248,.1)",
+                borderWidth: 2.5,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5,
+                pointBackgroundColor: "#38bdf8",
+              },
+              {
+                label: "Forecast (Trend)",
+                data: [
+                  ...data.historical.years.map(() => null),
+                  ...data.forecast.counts,
+                ],
+                borderColor: "#f87171",
+                backgroundColor: "rgba(248,113,113,.08)",
+                borderWidth: 2.5,
+                borderDash: [6, 4],
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5,
+                pointBackgroundColor: "#f87171",
+              },
+            ],
+          },
+          options: chartOpts({}),
+        });
 
-  const last = data.historical.counts.slice(-1)[0]||0;
-  const fc3  = data.forecast.counts.slice(-1)[0]||0;
-  const chg  = last ? ((fc3-last)/last*100).toFixed(1) : 0;
-  const dir  = chg>0?"increase":"decrease";
-  document.getElementById("forecast-insight").innerHTML =
-    `<strong style="color:var(--text)">${crime}</strong> in <strong style="color:var(--accent)">${state}</strong>: ` +
-    `Based on the 2015–2023 trend, crimes are projected to <strong style="color:${chg>0?"var(--red)":"var(--green)"}">${dir} by ${Math.abs(chg)}%</strong> by 2026 ` +
-    `(from ~${fmtNum(last)} to ~${fmtNum(fc3)}). This is a linear extrapolation — actual values depend on policy interventions and socioeconomic changes.`;
-}
+        const last = data.historical.counts.slice(-1)[0] || 0;
+        const fc3 = data.forecast.counts.slice(-1)[0] || 0;
+        const chg = last ? (((fc3 - last) / last) * 100).toFixed(1) : 0;
+        const dir = chg > 0 ? "increase" : "decrease";
+        document.getElementById("forecast-insight").innerHTML =
+          `<strong style="color:var(--text)">${crime}</strong> in <strong style="color:var(--accent)">${state}</strong>: ` +
+          `Based on the 2015–2023 trend, crimes are projected to <strong style="color:${chg > 0 ? "var(--red)" : "var(--green)"}">${dir} by ${Math.abs(chg)}%</strong> by 2026 ` +
+          `(from ~${fmtNum(last)} to ~${fmtNum(fc3)}). This is a linear extrapolation — actual values depend on policy interventions and socioeconomic changes.`;
+      }
 
-// ════════════════════════════════════════════════════════
-// PREDICT
-// ════════════════════════════════════════════════════════
-async function runPredict() {
-  const btn = document.getElementById("btn-predict");
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Predicting...';
+      // ════════════════════════════════════════════════════════
+      // PREDICT
+      // ════════════════════════════════════════════════════════
+      async function runPredict() {
+        const btn = document.getElementById("btn-predict");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Predicting...';
 
-  const body = {
-    state:             document.getElementById("p-state").value,
-    crime_type:        document.getElementById("p-crime").value,
-    year:              document.getElementById("p-year").value,
-    month:             document.getElementById("p-month").value,
-    urban_rural:       document.getElementById("p-urban").value,
-    literacy_rate:     document.getElementById("p-literacy").value,
-    unemployment_rate: document.getElementById("p-unemploy").value,
-    poverty_index:     (document.getElementById("p-poverty").value/100).toFixed(2),
-    population_lakh:   200,
-    police_stations:   300,
-  };
+        const body = {
+          state: document.getElementById("p-state").value,
+          crime_type: document.getElementById("p-crime").value,
+          year: document.getElementById("p-year").value,
+          month: document.getElementById("p-month").value,
+          urban_rural: document.getElementById("p-urban").value,
+          literacy_rate: document.getElementById("p-literacy").value,
+          unemployment_rate: document.getElementById("p-unemploy").value,
+          poverty_index: (
+            document.getElementById("p-poverty").value / 100
+          ).toFixed(2),
+          population_lakh: 200,
+          police_stations: 300,
+        };
 
-  try {
-    const res = await fetch(API+"/api/predict",{
-      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)
-    }).then(r=>r.json());
+        try {
+          const res = await fetch(API + "/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }).then((r) => r.json());
 
-    const riskCol = { Low:"#34d399", Medium:"#fbbf24", High:"#f87171" };
-    const rb = document.getElementById("result-body");
-    rb.innerHTML = `
+          const riskCol = {
+            Low: "#34d399",
+            Medium: "#fbbf24",
+            High: "#f87171",
+          };
+          const rb = document.getElementById("result-body");
+          rb.innerHTML = `
       <div style="margin-bottom:16px">
         <div style="font-size:11px;color:var(--text3);margin-bottom:6px">RANDOM FOREST</div>
         <span class="risk-badge" style="color:${riskCol[res.rf_prediction]};border-color:${riskCol[res.rf_prediction]}40;background:${riskCol[res.rf_prediction]}15">
           ${res.rf_prediction} Risk
         </span>
         <div style="margin-top:14px">
-          ${Object.entries(res.rf_probability).map(([k,v])=>`
+          ${Object.entries(res.rf_probability)
+            .map(
+              ([k, v]) => `
             <div class="prob-row"><span>${k}</span><span>${v}%</span></div>
-            <div class="prob-bar"><div class="prob-fill" style="width:${v}%;background:${riskCol[k]||'var(--accent)'}"></div></div>
-          `).join("")}
+            <div class="prob-bar"><div class="prob-fill" style="width:${v}%;background:${riskCol[k] || "var(--accent)"}"></div></div>
+          `,
+            )
+            .join("")}
         </div>
       </div>
       <div class="divider"></div>
@@ -914,10 +1848,14 @@ async function runPredict() {
           ${res.gb_prediction} Risk
         </span>
         <div style="margin-top:14px">
-          ${Object.entries(res.gb_probability).map(([k,v])=>`
+          ${Object.entries(res.gb_probability)
+            .map(
+              ([k, v]) => `
             <div class="prob-row"><span>${k}</span><span>${v}%</span></div>
-            <div class="prob-bar"><div class="prob-fill" style="width:${v}%;background:${riskCol[k]||'var(--accent2)'}"></div></div>
-          `).join("")}
+            <div class="prob-bar"><div class="prob-fill" style="width:${v}%;background:${riskCol[k] || "var(--accent2)"}"></div></div>
+          `,
+            )
+            .join("")}
         </div>
       </div>
       <div class="divider"></div>
@@ -925,75 +1863,96 @@ async function runPredict() {
         Season: <strong style="color:var(--text2)">${res.season}</strong> · 
         State: <strong style="color:var(--accent)">${res.inputs.state}</strong>
       </div>`;
-  } catch(e) {
-    document.getElementById("result-body").innerHTML = `<div style="color:var(--red);padding:20px">Error: ${e.message}</div>`;
-  }
+        } catch (e) {
+          document.getElementById("result-body").innerHTML =
+            `<div style="color:var(--red);padding:20px">Error: ${e.message}</div>`;
+        }
 
-  btn.disabled = false;
-  btn.innerHTML = "Predict Crime Risk Level";
+        btn.disabled = false;
+        btn.innerHTML = "Predict Crime Risk Level";
+      }
+
+      // ════════════════════════════════════════════════════════
+      // CHART HELPER
+      // ════════════════════════════════════════════════════════
+      function chartOpts(extra = {}) {
+        return {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: "#7a9bbe", font: { size: 11 }, boxWidth: 12 },
+            },
+            ...extra.plugins,
+          },
+          scales: {
+            x: {
+              grid: { color: "#1e305022" },
+              ticks: { color: "#4a6a8a", font: { size: 11 } },
+            },
+            y: {
+              grid: { color: "#1e305022" },
+              ticks: { color: "#4a6a8a", font: { size: 11 } },
+            },
+          },
+          ...extra,
+        };
+      }
+
+      function mkChart(id, type, chartData, extra = {}) {
+        if (chartInstances[id]) chartInstances[id].destroy();
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        chartInstances[id] = new Chart(ctx.getContext("2d"), {
+          type,
+          data: chartData,
+          options: chartOpts(extra),
+        });
+      }
+
+      // ════════════════════════════════════════════════════════
+      // BOOT
+      // ════════════════════════════════════════════════════════
+
+      function toggleTheme() {
+        const body = document.body;
+        const btn = document.querySelector(".theme-toggle");
+
+        body.classList.toggle("light-theme");
+
+        // icon change
+        if (body.classList.contains("light-theme")) {
+          btn.textContent = "☀️";
+        } else {
+          btn.textContent = "🌙";
+        }
+
+        // save in localStorage
+        localStorage.setItem(
+          "theme",
+          body.classList.contains("light-theme") ? "light" : "dark",
+        );
+      }
+      (function loadTheme() {
+        const saved = localStorage.getItem("theme");
+        if (saved === "light") {
+          document.body.classList.add("light-theme");
+          document.querySelector(".theme-toggle").textContent = "☀️";
+        }
+      })();
+
+      init().catch(console.error);
+
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("active");
+        document.querySelector(".overlay").classList.toggle("active");
+      }
+
+      function logout(){
+  localStorage.removeItem("auth");
+  window.location.href="login.html";
 }
 
-// ════════════════════════════════════════════════════════
-// CHART HELPER
-// ════════════════════════════════════════════════════════
-function chartOpts(extra={}) {
-  return {
-    responsive:true, maintainAspectRatio:false,
-    plugins:{
-      legend:{labels:{color:"#7a9bbe",font:{size:11},boxWidth:12}},
-      ...extra.plugins
-    },
-    scales:{
-      x:{grid:{color:"#1e305022"},ticks:{color:"#4a6a8a",font:{size:11}}},
-      y:{grid:{color:"#1e305022"},ticks:{color:"#4a6a8a",font:{size:11}}}
-    },
-    ...extra
-  };
-}
-
-function mkChart(id, type, chartData, extra={}) {
-  if(chartInstances[id]) chartInstances[id].destroy();
-  const ctx = document.getElementById(id);
-  if(!ctx) return;
-  chartInstances[id] = new Chart(ctx.getContext("2d"),{
-    type, data:chartData, options:chartOpts(extra)
-  });
-}
-
-// ════════════════════════════════════════════════════════
-// BOOT
-// ════════════════════════════════════════════════════════
-init().catch(console.error);
-// ═══════════════════════════════════════════
-// THEME TOGGLE FIX
-// ═══════════════════════════════════════════
-function toggleTheme(){
-  document.body.classList.toggle("light");
-
-  const btn = document.getElementById("theme-btn");
-
-  if(document.body.classList.contains("light")){
-    localStorage.setItem("theme","light");
-    btn.innerText = "🌙";
-  } else {
-    localStorage.setItem("theme","dark");
-    btn.innerText = "☀️";
-  }
-}
-
-// Load saved theme
-window.addEventListener("load", function(){
-  const saved = localStorage.getItem("theme");
-  const btn = document.getElementById("theme-btn");
-
-  if(saved === "light"){
-    document.body.classList.add("light");
-    if(btn) btn.innerText = "🌙";
-  } else {
-    if(btn) btn.innerText = "☀️";
-  }
-});
-</script>
-</body>
-
+    </script>
+  </body>
 </html>

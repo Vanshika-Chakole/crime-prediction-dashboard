@@ -1,6 +1,6 @@
 {
   "rf_accuracy": 55.36,
-  "xgb_accuracy": 56.55,
+  "xgb_accuracy": 56.94,
   "features": [
     "year",
     "month",

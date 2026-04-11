@@ -2,6 +2,7 @@ import os, json
 import pandas as pd
 import numpy as np
 from flask import Flask, request, jsonify, render_template, send_from_directory
+from flask import session, redirect, url_for
 import joblib
 
 BASE_DIR   = os.path.dirname(__file__)
@@ -13,6 +14,13 @@ app = Flask(
     template_folder=os.path.join(BASE_DIR, "../frontend/templates"),
     static_folder=os.path.join(BASE_DIR, "../frontend/static")
 )
+
+app.secret_key = "vanshika2005"
+
+USERS = {
+    "admin": "1234",
+    "user": "pass"
+} 
 
 # ── CORS helper ──────────────────────────────────────────────────────────────
 @app.after_request
@@ -46,8 +54,29 @@ SEASON_MAP = {
 # ── Routes ───────────────────────────────────────────────────────────────────
 @app.route("/")
 def index():
+    if "user" not in session:
+        return redirect(url_for("login"))
     return render_template("index.html")
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        if username in USERS and USERS[username] == password:
+            session["user"] = username
+            return redirect(url_for("index"))
+        else:
+            return render_template("login.html", error="Invalid credentials")
+
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect(url_for("login"))
+ 
 @app.route("/api/meta")
 def meta():
     return jsonify({
@@ -207,4 +236,4 @@ def stats():
 
 
 if __name__ == "__main__":
-    app.run(debug=False, use_reloader=False, port=5000)
+    app.run(debug=True, port=5000)
