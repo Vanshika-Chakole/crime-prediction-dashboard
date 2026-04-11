@@ -53,13 +53,14 @@
         background: var(--bg);
         color: var(--text);
         overflow: hidden;
+        margin: 0;
       }
 
       /* ── LAYOUT ── */
       .shell {
         display: flex;
         height: 100vh;
-        width: 100vw;
+        width: 100%;
       }
       .sidebar {
         width: var(--sidebar-w);
@@ -69,11 +70,12 @@
         display: flex;
         flex-direction: column;
         z-index: 1000;
+        position: relative;
       }
       .main {
         flex: 1;
         overflow-y: auto;
-         margin-left: 250px;
+        margin-left: 0;
         overflow-x: hidden;
       }
 
@@ -171,7 +173,7 @@
         padding: 20px 28px 0;
         display: flex;
         align-items: center;
-        margin-left: 250px; 
+        margin-left: 0;
         justify-content: space-between;
         position: sticky;
         top: 0;
@@ -671,7 +673,8 @@
       }
 
       /* Theme button */
-      .theme-toggle, .logout {
+      .theme-toggle,
+      .logout {
         background: var(--card);
         border: 1px solid var(--border);
         color: var(--text);
@@ -679,6 +682,7 @@
         border-radius: 6px;
         cursor: pointer;
         font-size: 14px;
+        text-decoration: none;
       }
 
       /* LIGHT THEME VARIABLES */
@@ -695,16 +699,16 @@
       }
       /* MOBILE FIX */
       @media (max-width: 900px) {
+        .main {
+          margin-left: 0;
+          width: 100%;
+        }
 
-          .main {
-    margin-left: 0;
-  }
-
-  .header {
-    margin-left: 0;
-      backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(15, 1, 1, 0.94);
-  }
+        .header {
+          margin-left: 0;
+          backdrop-filter: blur(10px);
+          box-shadow: 0 4px 20px rgba(15, 1, 1, 0.94);
+        }
         /* Show hamburger */
         .hamburger {
           display: block;
@@ -743,7 +747,6 @@
         }
 
         /* Main full width */
-      
       }
       .overlay {
         position: fixed;
@@ -832,12 +835,10 @@
             </div>
           </div>
 
-
           <div class="header-badges">
             <div class="badge badge-rf" id="hdr-rf">RF: --%</div>
             <div class="badge badge-gb" id="hdr-gb">GBM: --%</div>
-            <button class="logout" href="/logout">Logout</button>
-
+            <a href="/logout" class="logout">Logout</a>
           </div>
 
           <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
@@ -1360,8 +1361,6 @@
     <!-- /shell -->
 
     <script>
-
-
       // ════════════════════════════════════════════════════════
       // CONFIG
       // ════════════════════════════════════════════════════════
@@ -1948,11 +1947,12 @@
         document.querySelector(".overlay").classList.toggle("active");
       }
 
-      function logout(){
-  localStorage.removeItem("auth");
-  window.location.href="login.html";
-}
-
+      function logout() {
+        fetch("/logout", { method: "POST" }).then(() => {
+          localStorage.removeItem("auth");
+          window.location.href = "/login";
+        });
+      }
     </script>
   </body>
 </html>
